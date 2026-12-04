@@ -26,7 +26,7 @@ const VideoPage: React.FC<VideoPageProps> = ({
     setIsModalOpen(false);
     // Navigate back to shorts page after a short delay
     setTimeout(() => {
-      window.history.back();
+      window.location.assign('/shorts');
     }, 300);
   };
 

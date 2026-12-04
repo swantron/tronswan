@@ -100,7 +100,8 @@ test.describe('Accessibility Regression Tests', () => {
       currentUrl.includes('/peloton') ||
       currentUrl.includes('/seeya') ||
       currentUrl.includes('/dynomite') ||
-      currentUrl.includes('/working');
+      currentUrl.includes('/working') ||
+      currentUrl.includes('/hard-at-work');
     expect(isRandomPage).toBe(true);
   });
 

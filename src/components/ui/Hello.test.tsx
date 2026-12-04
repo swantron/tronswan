@@ -36,10 +36,12 @@ describe('Hello Component', () => {
   test('renders description section', () => {
     renderHello();
     expect(
-      screen.getByText('staff software engineer @ demandbase')
+      screen.getByText('staff devops engineer @ demandbase')
     ).toBeInTheDocument();
     expect(
-      screen.getByText('devx · ci/cd · ai · iac · react')
+      screen.getByText(
+        /developer experience, platforms, and the path from code to production/
+      )
     ).toBeInTheDocument();
     expect(screen.getByText('bozeman, montana')).toBeInTheDocument();
   });

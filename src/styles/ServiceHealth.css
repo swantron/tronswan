@@ -99,6 +99,10 @@
   border-left: 4px solid #f56565;
 }
 
+.service-item.status-skipped {
+  border-left: 4px solid rgba(255, 255, 255, 0.28);
+}
+
 .service-header {
   display: flex;
   justify-content: space-between;
@@ -150,6 +154,12 @@
   background: #fed7d7;
   color: #742a2a;
   border: 1px solid #feb2b2;
+}
+
+.status-indicator.status-skipped {
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .service-info {
@@ -339,6 +349,10 @@
 
 .stat:nth-child(3) .stat-number {
   color: #f56565;
+}
+
+.stat-skipped .stat-number {
+  color: rgba(255, 255, 255, 0.7);
 }
 
 /* Responsive Design */

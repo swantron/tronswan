@@ -16,6 +16,27 @@ import './App.css';
 
 const logo = '/robotard-removebg-preview.webp';
 
+export const SHORT_PATHS = [
+  '/gangamstyle',
+  '/hacking',
+  '/dealwithit',
+  '/dealwithfont',
+  '/dealwithword',
+  '/wrigley',
+  '/baseball2',
+  '/kingkong',
+  '/buschleague',
+  '/thumbsup',
+  '/jobwelldone',
+  '/coffee',
+  '/mishap',
+  '/peloton',
+  '/seeya',
+  '/dynomite',
+  '/working',
+  '/hard-at-work',
+];
+
 const Music = lazy(() => import('./components/music/Music'));
 const HealthPage = lazy(() => import('./components/status/HealthPage'));
 const SwantronDetail = lazy(
@@ -48,6 +69,7 @@ const Seeya = lazy(() => import('./components/video/Seeya'));
 const Shorts = lazy(() => import('./components/video/Shorts'));
 const ThumbsUp = lazy(() => import('./components/video/ThumbsUp'));
 const Working = lazy(() => import('./components/video/Working'));
+const HardAtWork = lazy(() => import('./components/video/HardAtWork'));
 const Wrigley = lazy(() => import('./components/video/Wrigley'));
 
 function Home() {
@@ -61,61 +83,12 @@ function Home() {
 
   const handleSwantronClick = (e: React.MouseEvent) => {
     e.preventDefault();
-    // Randomly choose between gangamstyle, hacking, dealwithit1, dealwithit2, dealwithit3, baseball1, baseball2, kingkong, buschleague, thumbsup, jobwelldone, coffee, mishap, peloton, seeya, dynomite, and working
     const random = Math.random();
-    let path;
-    if (random < 0.059) {
-      // 1/17 chance
-      path = '/gangamstyle';
-    } else if (random < 0.118) {
-      // 2/17 chance
-      path = '/hacking';
-    } else if (random < 0.176) {
-      // 3/17 chance
-      path = '/dealwithit';
-    } else if (random < 0.235) {
-      // 4/17 chance
-      path = '/dealwithfont';
-    } else if (random < 0.294) {
-      // 5/17 chance
-      path = '/dealwithword';
-    } else if (random < 0.353) {
-      // 6/17 chance
-      path = '/wrigley';
-    } else if (random < 0.412) {
-      // 7/17 chance
-      path = '/baseball2';
-    } else if (random < 0.471) {
-      // 8/17 chance
-      path = '/kingkong';
-    } else if (random < 0.529) {
-      // 9/17 chance
-      path = '/buschleague';
-    } else if (random < 0.588) {
-      // 10/17 chance
-      path = '/thumbsup';
-    } else if (random < 0.647) {
-      // 11/17 chance
-      path = '/jobwelldone';
-    } else if (random < 0.706) {
-      // 12/17 chance
-      path = '/coffee';
-    } else if (random < 0.765) {
-      // 13/17 chance
-      path = '/mishap';
-    } else if (random < 0.824) {
-      // 14/17 chance
-      path = '/peloton';
-    } else if (random < 0.882) {
-      // 15/17 chance
-      path = '/seeya';
-    } else if (random < 0.941) {
-      // 16/17 chance
-      path = '/dynomite';
-    } else {
-      // 17/17 chance
-      path = '/working';
-    }
+    const index = Math.min(
+      SHORT_PATHS.length - 1,
+      Math.floor(random * SHORT_PATHS.length)
+    );
+    const path = SHORT_PATHS[index];
 
     logger.info('Swantron link clicked', {
       selectedPath: path,
@@ -131,9 +104,6 @@ function Home() {
       <h1 className='App-title' data-testid='app-title'>
         tron swan dot com
       </h1>
-      <p className='App-tagline' data-testid='app-tagline'>
-        projects &amp; experiments by joseph swanson
-      </p>
       {/* eslint-disable-next-line jsx-a11y/anchor-is-valid */}
       <a
         href='#'
@@ -141,7 +111,6 @@ function Home() {
         data-testid='swantron-link'
         role='button'
         aria-label='Click the robot for a random video'
-        title='click the robot for chaos'
         className='logo-link'
       >
         <img
@@ -153,7 +122,6 @@ function Home() {
           loading='eager'
         />
       </a>
-      <p className='logo-hint'>click for a random short</p>
 
       <div className='home-cta-row'>
         <Link
@@ -162,9 +130,6 @@ function Home() {
           data-testid='projects-link'
         >
           projects →
-        </Link>
-        <Link to='/shorts' className='home-secondary-link'>
-          shorts
         </Link>
       </div>
     </div>
@@ -321,6 +286,7 @@ function App() {
                     <Route path='/seeya' element={<Seeya />} />
                     <Route path='/dynomite' element={<Dynomite />} />
                     <Route path='/working' element={<Working />} />
+                    <Route path='/hard-at-work' element={<HardAtWork />} />
                     <Route path='/shorts' element={<Shorts />} />
                     <Route path='/music' element={<Music />} />
                     <Route path='/music/callback' element={<Music />} />

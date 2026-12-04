@@ -56,6 +56,15 @@ describe('HealthPage', () => {
     vi.clearAllMocks();
   });
 
+  it('does not claim every service is healthy before checks return', () => {
+    renderWithHelmet(<HealthPage />);
+
+    expect(screen.getByText('Checking services')).toBeInTheDocument();
+    expect(
+      screen.queryByText('All Systems Operational')
+    ).not.toBeInTheDocument();
+  });
+
   it('renders health page title and subtitle', () => {
     renderWithHelmet(<HealthPage />);
 

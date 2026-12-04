@@ -33,6 +33,13 @@
   color: #fff;
 }
 
+.swantron-search-label {
+  display: block;
+  margin: 0 auto var(--space-2);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
 .swantron-search-input {
   flex: 1;
   padding: 0.75rem 1rem;
@@ -107,5 +114,4 @@
     grid-template-columns: 1fr;
     gap: var(--space-4);
   }
-
 }

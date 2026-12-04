@@ -89,6 +89,11 @@ body {
   background: rgba(255, 255, 255, 0.1);
 }
 
+.nav-link:focus-visible {
+  outline: 2px solid #6ee7b7;
+  outline-offset: 2px;
+}
+
 .nav-link.active {
   color: var(--text-primary);
   background: var(--primary-color);
@@ -125,24 +130,6 @@ body {
   justify-content: center;
   gap: var(--space-4);
   flex-wrap: wrap;
-}
-
-.logo-hint {
-  display: block;
-  margin: var(--space-2) 0 0;
-  color: var(--text-secondary);
-  font-size: 0.85rem;
-  text-align: center;
-}
-
-.home-secondary-link {
-  color: var(--text-secondary);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.home-secondary-link:hover {
-  color: var(--text-primary);
 }
 
 .route-fallback {

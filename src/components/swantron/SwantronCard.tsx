@@ -49,7 +49,7 @@ const SwantronCard: React.FC<SwantronCardProps> = React.memo(({ post }) => {
             aria-label={`Read ${post.title} on swantron.com`}
             onClick={e => e.stopPropagation()}
           >
-            goto swantron.com ↗
+            on swantron.com ↗
           </a>
         </div>
       </Card>

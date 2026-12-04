@@ -3,7 +3,7 @@ import React from 'react';
 import { vi, expect, describe, test, beforeEach } from 'vitest';
 // Imports necessary utilities from the testing library and jest-dom for DOM assertions.
 
-import App from './App'; // Imports the App component to be tested.
+import App, { SHORT_PATHS } from './App'; // Imports the App component to be tested.
 import { logger } from './utils/logger';
 import '@testing-library/jest-dom'; // Provides the extended matchers like toBeInTheDocument for easier DOM node assertions.
 
@@ -85,12 +85,16 @@ describe('App Component', () => {
     expect(githubLink).toHaveAttribute('href', 'https://github.com/swantron');
   });
 
-  // Home should render the new tagline.
-  test('renders home tagline', () => {
+  test('home is the name and the robot, without a bio or a click prompt', () => {
     render(<App />);
-    const tagline = screen.getByTestId('app-tagline');
-    expect(tagline).toBeInTheDocument();
-    expect(tagline).toHaveTextContent(/joseph swanson/i);
+    expect(screen.queryByTestId('app-tagline')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/staff devops engineer/i)
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/click for a random short/i)
+    ).not.toBeInTheDocument();
+    expect(screen.getByTestId('swantron-link')).toBeInTheDocument();
   });
 
   // Test to check if the home page content is rendered by default.
@@ -208,157 +212,36 @@ describe('App Component', () => {
       vi.clearAllMocks();
     });
 
-    test('redirects to /gangamstyle when random < 0.059', () => {
-      vi.spyOn(Math, 'random').mockReturnValue(0.05);
-      render(<App />);
-      const swantronLink = screen.getByTestId('swantron-link');
-      fireEvent.click(swantronLink);
-      expect(logger.info).toHaveBeenCalledWith('Swantron link clicked', {
-        selectedPath: '/gangamstyle',
-        randomValue: 0.05,
-        timestamp: expect.any(String),
-      });
-      expect(window.location.href).toBe('/gangamstyle');
-    });
+    test.each(SHORT_PATHS.map((path, index) => [path, index] as const))(
+      'redirects to %s for that slot in the short list',
+      (path, index) => {
+        const random = (index + 0.01) / SHORT_PATHS.length;
+        vi.spyOn(Math, 'random').mockReturnValue(random);
+        render(<App />);
+        fireEvent.click(screen.getByTestId('swantron-link'));
+        expect(window.location.href).toBe(path);
+        expect(logger.info).toHaveBeenCalledWith('Swantron link clicked', {
+          selectedPath: path,
+          randomValue: random,
+          timestamp: expect.any(String),
+        });
+      }
+    );
 
-    test('redirects to /hacking when random < 0.118', () => {
-      vi.spyOn(Math, 'random').mockReturnValue(0.1);
-      render(<App />);
-      const swantronLink = screen.getByTestId('swantron-link');
-      fireEvent.click(swantronLink);
-      expect(window.location.href).toBe('/hacking');
-    });
-
-    test('redirects to /dealwithit when random < 0.176', () => {
-      vi.spyOn(Math, 'random').mockReturnValue(0.15);
-      render(<App />);
-      const swantronLink = screen.getByTestId('swantron-link');
-      fireEvent.click(swantronLink);
-      expect(window.location.href).toBe('/dealwithit');
-    });
-
-    test('redirects to /dealwithfont when random < 0.235', () => {
-      vi.spyOn(Math, 'random').mockReturnValue(0.2);
-      render(<App />);
-      const swantronLink = screen.getByTestId('swantron-link');
-      fireEvent.click(swantronLink);
-      expect(window.location.href).toBe('/dealwithfont');
-    });
-
-    test('redirects to /dealwithword when random < 0.294', () => {
-      vi.spyOn(Math, 'random').mockReturnValue(0.25);
-      render(<App />);
-      const swantronLink = screen.getByTestId('swantron-link');
-      fireEvent.click(swantronLink);
-      expect(window.location.href).toBe('/dealwithword');
-    });
-
-    test('redirects to /wrigley when random < 0.353', () => {
-      vi.spyOn(Math, 'random').mockReturnValue(0.3);
-      render(<App />);
-      const swantronLink = screen.getByTestId('swantron-link');
-      fireEvent.click(swantronLink);
-      expect(window.location.href).toBe('/wrigley');
-    });
-
-    test('redirects to /baseball2 when random < 0.412', () => {
-      vi.spyOn(Math, 'random').mockReturnValue(0.4);
-      render(<App />);
-      const swantronLink = screen.getByTestId('swantron-link');
-      fireEvent.click(swantronLink);
-      expect(window.location.href).toBe('/baseball2');
-    });
-
-    test('redirects to /kingkong when random < 0.471', () => {
-      vi.spyOn(Math, 'random').mockReturnValue(0.45);
-      render(<App />);
-      const swantronLink = screen.getByTestId('swantron-link');
-      fireEvent.click(swantronLink);
-      expect(window.location.href).toBe('/kingkong');
-    });
-
-    test('redirects to /buschleague when random < 0.529', () => {
-      vi.spyOn(Math, 'random').mockReturnValue(0.5);
-      render(<App />);
-      const swantronLink = screen.getByTestId('swantron-link');
-      fireEvent.click(swantronLink);
-      expect(window.location.href).toBe('/buschleague');
-    });
-
-    test('redirects to /thumbsup when random < 0.588', () => {
-      vi.spyOn(Math, 'random').mockReturnValue(0.55);
-      render(<App />);
-      const swantronLink = screen.getByTestId('swantron-link');
-      fireEvent.click(swantronLink);
-      expect(window.location.href).toBe('/thumbsup');
-    });
-
-    test('redirects to /jobwelldone when random < 0.647', () => {
-      vi.spyOn(Math, 'random').mockReturnValue(0.6);
-      render(<App />);
-      const swantronLink = screen.getByTestId('swantron-link');
-      fireEvent.click(swantronLink);
-      expect(window.location.href).toBe('/jobwelldone');
-    });
-
-    test('redirects to /coffee when random < 0.706', () => {
-      vi.spyOn(Math, 'random').mockReturnValue(0.65);
-      render(<App />);
-      const swantronLink = screen.getByTestId('swantron-link');
-      fireEvent.click(swantronLink);
-      expect(window.location.href).toBe('/coffee');
-    });
-
-    test('redirects to /mishap when random < 0.765', () => {
-      vi.spyOn(Math, 'random').mockReturnValue(0.72);
-      render(<App />);
-      const swantronLink = screen.getByTestId('swantron-link');
-      fireEvent.click(swantronLink);
-      expect(window.location.href).toBe('/mishap');
-    });
-
-    test('redirects to /peloton when random < 0.824', () => {
-      vi.spyOn(Math, 'random').mockReturnValue(0.8);
-      render(<App />);
-      const swantronLink = screen.getByTestId('swantron-link');
-      fireEvent.click(swantronLink);
-      expect(window.location.href).toBe('/peloton');
-    });
-
-    test('redirects to /seeya when random < 0.882', () => {
-      vi.spyOn(Math, 'random').mockReturnValue(0.85);
-      render(<App />);
-      const swantronLink = screen.getByTestId('swantron-link');
-      fireEvent.click(swantronLink);
-      expect(window.location.href).toBe('/seeya');
-    });
-
-    test('redirects to /dynomite when random < 0.941', () => {
-      vi.spyOn(Math, 'random').mockReturnValue(0.9);
-      render(<App />);
-      const swantronLink = screen.getByTestId('swantron-link');
-      fireEvent.click(swantronLink);
-      expect(window.location.href).toBe('/dynomite');
-    });
-
-    test('redirects to /working when random >= 0.941', () => {
-      vi.spyOn(Math, 'random').mockReturnValue(0.95);
-      render(<App />);
-      const swantronLink = screen.getByTestId('swantron-link');
-      fireEvent.click(swantronLink);
-      expect(window.location.href).toBe('/working');
+    test('includes every short in the gallery, including hard at work', () => {
+      expect(SHORT_PATHS).toContain('/hard-at-work');
+      expect(SHORT_PATHS).toHaveLength(18);
     });
 
     test('prevents default behavior and redirects on click', () => {
-      vi.spyOn(Math, 'random').mockReturnValue(0.5);
+      vi.spyOn(Math, 'random').mockReturnValue(0);
       render(<App />);
       const swantronLink = screen.getByTestId('swantron-link');
       fireEvent.click(swantronLink);
-      // The click handler calls preventDefault internally and redirects
-      expect(window.location.href).toBe('/buschleague');
+      expect(window.location.href).toBe('/gangamstyle');
       expect(logger.info).toHaveBeenCalledWith('Swantron link clicked', {
-        selectedPath: '/buschleague',
-        randomValue: 0.5,
+        selectedPath: '/gangamstyle',
+        randomValue: 0,
         timestamp: expect.any(String),
       });
     });

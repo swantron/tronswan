@@ -11,7 +11,7 @@ function Hello() {
     <div className='hello-page'>
       <SEO
         title='Hello - Joseph Swanson | Tron Swan'
-        description='Connect with Joseph Swanson, Staff Software Engineer @ Demandbase. DevX, CI/CD, AI, IaC, and React. Based in Bozeman, Montana.'
+        description='Connect with Joseph Swanson, Staff DevOps Engineer @ Demandbase. Developer experience, platforms, and the path from code to production. Based in Bozeman, Montana.'
         keywords='Joseph Swanson, software engineer, Demandbase, DevX, CI/CD, IaC, AI, React, Montana, Bozeman'
         url='/hello'
       />
@@ -24,8 +24,11 @@ function Hello() {
 
         <Card className='hello-card'>
           <div className='hello-description'>
-            <p>staff software engineer @ demandbase</p>
-            <p>devx · ci/cd · ai · iac · react</p>
+            <p>staff devops engineer @ demandbase</p>
+            <p>
+              developer experience, platforms, and the path from code to
+              production.
+            </p>
             <p>bozeman, montana</p>
           </div>
 

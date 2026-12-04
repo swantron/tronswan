@@ -19,6 +19,15 @@ import { logger } from '../../utils/logger';
 import { runtimeConfig } from '../../utils/runtimeConfig';
 import '../../styles/ServiceHealth.css';
 
+export type ServiceStatus = 'healthy' | 'degraded' | 'down' | 'skipped';
+
+export interface ServiceSummary {
+  healthy: number;
+  degraded: number;
+  down: number;
+  skipped: number;
+}
+
 interface ServiceHealthProps {
   services: {
     tronswan: 'healthy' | 'degraded' | 'down';
@@ -31,6 +40,7 @@ interface ServiceHealthProps {
     spotifyApi: 'healthy' | 'degraded' | 'down';
     weatherApi: 'healthy' | 'degraded' | 'down';
   };
+  onSummary?: (summary: ServiceSummary) => void;
 }
 
 export interface ServiceHealthRef {
@@ -41,7 +51,7 @@ interface ServiceInfo {
   name: string;
   url: string;
   description: string;
-  status: 'healthy' | 'degraded' | 'down';
+  status: ServiceStatus;
   lastChecked: Date;
   responseTime?: number;
   uptime?: number;
@@ -63,8 +73,18 @@ const relativeTime = (iso: string): string => {
   return `${Math.floor(s / 86400)}d ago`;
 };
 
+const summarize = (services: ServiceInfo[]): ServiceSummary => ({
+  healthy: services.filter(s => s.status === 'healthy').length,
+  degraded: services.filter(s => s.status === 'degraded').length,
+  down: services.filter(s => s.status === 'down').length,
+  skipped: services.filter(s => s.status === 'skipped').length,
+});
+
 const ServiceHealth = forwardRef<ServiceHealthRef, ServiceHealthProps>(
-  ({ services }, ref) => {
+  ({ services, onSummary }, ref) => {
+    const onSummaryRef = useRef(onSummary);
+    onSummaryRef.current = onSummary;
+    const [checked, setChecked] = useState(false);
     const [serviceData, setServiceData] = useState<ServiceInfo[]>([
       {
         name: 'tron swan dot com',
@@ -154,6 +174,33 @@ const ServiceHealth = forwardRef<ServiceHealthRef, ServiceHealthProps>(
             });
 
             const responseTime = Date.now() - startTime;
+            let body: { status?: string } = {};
+            try {
+              body = await apiResponse.json();
+            } catch {
+              body = {};
+            }
+
+            // 401/403 from Spotify, or 503 because the server has no
+            // credential, means this probe cannot run. It is not an outage.
+            const unauthorized =
+              body.status === 'unauthorized' ||
+              apiResponse.status === 401 ||
+              apiResponse.status === 403 ||
+              apiResponse.status === 503;
+
+            if (unauthorized) {
+              logger.info('Spotify API health check skipped', {
+                serviceName: service.name,
+                httpStatus: apiResponse.status,
+                timestamp: new Date().toISOString(),
+              });
+              return {
+                ...service,
+                status: 'skipped' as const,
+                lastChecked: new Date(),
+              };
+            }
 
             if (apiResponse.ok) {
               logger.info('Spotify API health check successful', {
@@ -171,9 +218,9 @@ const ServiceHealth = forwardRef<ServiceHealthRef, ServiceHealthProps>(
                 responseTime,
                 lastChecked: new Date(),
               };
-            } else {
-              throw new Error(`API request failed: ${apiResponse.status}`);
             }
+
+            throw new Error(`API request failed: ${apiResponse.status}`);
           } catch (error) {
             logger.warn('Spotify API health check failed', {
               serviceName: service.name,
@@ -392,6 +439,8 @@ const ServiceHealth = forwardRef<ServiceHealthRef, ServiceHealthProps>(
       });
 
       setServiceData(servicesWithUptime);
+      setChecked(true);
+      onSummaryRef.current?.(summarize(servicesWithUptime));
     }, []);
 
     // Expose checkAllServices to parent component
@@ -421,7 +470,7 @@ const ServiceHealth = forwardRef<ServiceHealthRef, ServiceHealthProps>(
       };
     }, [checkAllServices]);
 
-    const getStatusIcon = (status: 'healthy' | 'degraded' | 'down') => {
+    const getStatusIcon = (status: ServiceStatus) => {
       switch (status) {
         case 'healthy':
           return '✓';
@@ -429,12 +478,14 @@ const ServiceHealth = forwardRef<ServiceHealthRef, ServiceHealthProps>(
           return '⚠';
         case 'down':
           return '✕';
+        case 'skipped':
+          return '–';
         default:
           return '?';
       }
     };
 
-    const getStatusClass = (status: 'healthy' | 'degraded' | 'down') => {
+    const getStatusClass = (status: ServiceStatus) => {
       switch (status) {
         case 'healthy':
           return 'status-healthy';
@@ -442,12 +493,14 @@ const ServiceHealth = forwardRef<ServiceHealthRef, ServiceHealthProps>(
           return 'status-degraded';
         case 'down':
           return 'status-down';
+        case 'skipped':
+          return 'status-skipped';
         default:
           return 'status-unknown';
       }
     };
 
-    const getStatusText = (status: 'healthy' | 'degraded' | 'down') => {
+    const getStatusText = (status: ServiceStatus) => {
       switch (status) {
         case 'healthy':
           return 'Operational';
@@ -455,6 +508,8 @@ const ServiceHealth = forwardRef<ServiceHealthRef, ServiceHealthProps>(
           return 'Degraded Performance';
         case 'down':
           return 'Service Unavailable';
+        case 'skipped':
+          return 'Not checked';
         default:
           return 'Unknown';
       }
@@ -468,22 +523,36 @@ const ServiceHealth = forwardRef<ServiceHealthRef, ServiceHealthProps>(
             <div className='summary-stats'>
               <div className='stat'>
                 <span className='stat-number'>
-                  {serviceData.filter(s => s.status === 'healthy').length}
+                  {checked
+                    ? serviceData.filter(s => s.status === 'healthy').length
+                    : '–'}
                 </span>
                 <span className='stat-label'>Healthy</span>
               </div>
               <div className='stat'>
                 <span className='stat-number'>
-                  {serviceData.filter(s => s.status === 'degraded').length}
+                  {checked
+                    ? serviceData.filter(s => s.status === 'degraded').length
+                    : '–'}
                 </span>
                 <span className='stat-label'>Degraded</span>
               </div>
               <div className='stat'>
                 <span className='stat-number'>
-                  {serviceData.filter(s => s.status === 'down').length}
+                  {checked
+                    ? serviceData.filter(s => s.status === 'down').length
+                    : '–'}
                 </span>
                 <span className='stat-label'>Down</span>
               </div>
+              {serviceData.some(s => s.status === 'skipped') && (
+                <div className='stat stat-skipped'>
+                  <span className='stat-number'>
+                    {serviceData.filter(s => s.status === 'skipped').length}
+                  </span>
+                  <span className='stat-label'>Not checked</span>
+                </div>
+              )}
             </div>
           </div>
 

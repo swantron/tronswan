@@ -224,13 +224,26 @@ app.get(
         }
       );
       if (!tokenResponse.ok) {
+        // A bad or missing credential is not an outage. The status page
+        // treats this as a check it cannot run.
+        if (tokenResponse.status === 401 || tokenResponse.status === 403) {
+          return { status: 'unauthorized' };
+        }
         throw new Error(`Spotify token ${tokenResponse.status}`);
       }
       const { access_token: accessToken } = await tokenResponse.json();
-      await upstreamJson(
+      const searchResponse = await fetch(
         'https://api.spotify.com/v1/search?q=test&type=track&limit=1',
-        { Authorization: `Bearer ${accessToken}` }
+        { headers: { Authorization: `Bearer ${accessToken}` } }
       );
+      if (searchResponse.status === 401 || searchResponse.status === 403) {
+        return { status: 'unauthorized' };
+      }
+      if (!searchResponse.ok) {
+        throw new Error(
+          `Upstream ${searchResponse.status} ${searchResponse.statusText}`
+        );
+      }
       return { status: 'ok' };
     })
   )

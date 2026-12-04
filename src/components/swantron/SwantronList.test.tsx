@@ -144,7 +144,7 @@ describe('SwantronList Component', () => {
       expect(screen.getByTestId('swantron-list')).toBeInTheDocument();
     });
 
-    expect(screen.getByPlaceholderText('Search posts...')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('titles, topics, words')).toBeInTheDocument();
   });
 
   test('handles search functionality', async () => {
@@ -160,7 +160,7 @@ describe('SwantronList Component', () => {
       expect(screen.getByTestId('swantron-list')).toBeInTheDocument();
     });
 
-    const searchInput = screen.getByPlaceholderText('Search posts...');
+    const searchInput = screen.getByPlaceholderText('titles, topics, words');
 
     fireEvent.change(searchInput, { target: { value: 'test query' } });
 
@@ -209,7 +209,7 @@ describe('SwantronList Component', () => {
       expect(screen.getByTestId('swantron-list')).toBeInTheDocument();
     });
 
-    const searchInput = screen.getByPlaceholderText('Search posts...');
+    const searchInput = screen.getByPlaceholderText('titles, topics, words');
     fireEvent.change(searchInput, { target: { value: 'test' } });
 
     await waitFor(() => {
@@ -229,7 +229,7 @@ describe('SwantronList Component', () => {
       expect(screen.getByTestId('swantron-list')).toBeInTheDocument();
     });
 
-    const searchInput = screen.getByPlaceholderText('Search posts...');
+    const searchInput = screen.getByPlaceholderText('titles, topics, words');
     fireEvent.change(searchInput, { target: { value: '' } });
 
     await waitFor(() => {
@@ -250,7 +250,7 @@ describe('SwantronList Component', () => {
       expect(screen.getByTestId('swantron-list')).toBeInTheDocument();
     });
 
-    const searchInput = screen.getByPlaceholderText('Search posts...');
+    const searchInput = screen.getByPlaceholderText('titles, topics, words');
     fireEvent.change(searchInput, {
       target: { value: 'test & query with special chars!' },
     });
@@ -277,7 +277,7 @@ describe('SwantronList Component', () => {
     });
 
     const longQuery = 'a'.repeat(1000);
-    const searchInput = screen.getByPlaceholderText('Search posts...');
+    const searchInput = screen.getByPlaceholderText('titles, topics, words');
     fireEvent.change(searchInput, { target: { value: longQuery } });
 
     await waitFor(() => {
@@ -523,7 +523,7 @@ describe('SwantronList Component', () => {
     });
 
     // Perform a search
-    const searchInput = screen.getByPlaceholderText('Search posts...');
+    const searchInput = screen.getByPlaceholderText('titles, topics, words');
     fireEvent.change(searchInput, { target: { value: 'test query' } });
 
     await waitFor(() => {

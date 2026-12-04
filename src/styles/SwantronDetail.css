@@ -264,39 +264,29 @@
 }
 
 .swantron-detail-external {
-  text-align: center;
-  margin: 2rem 0;
-  padding: 1.5rem;
-  background: rgba(16, 185, 129, 0.05);
-  border-radius: var(--radius-md);
-  border: 1px solid rgba(16, 185, 129, 0.2);
+  text-align: left;
+  margin: 2rem 0 0;
+  padding: 0;
 }
 
 .swantron-external-button {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background: var(--accent-gradient);
-  color: #062e1f;
+  background: none;
+  color: var(--text-muted);
   text-decoration: none;
-  padding: 0.85rem 1.75rem;
-  border-radius: 999px;
-  font-weight: 700;
-  font-size: 0.95rem;
+  padding: 0;
+  border-radius: 0;
+  font-weight: 500;
+  font-size: 0.85rem;
   letter-spacing: 0.01em;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow:
-    0 8px 22px rgba(16, 185, 129, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  transition: all var(--transition-normal);
+  border: none;
+  box-shadow: none;
 }
 
 .swantron-external-button:hover {
-  transform: translateY(-2px);
-  box-shadow:
-    0 12px 28px rgba(16, 185, 129, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  filter: brightness(1.05);
+  color: var(--text-primary);
 }
 
 .swantron-detail-footer {

@@ -29,8 +29,85 @@
 .music-auth {
   text-align: center;
   padding: var(--space-12) var(--space-6);
-  max-width: 600px;
+  max-width: 640px;
   margin: 0 auto;
+}
+
+.music-preview {
+  margin: var(--space-6) auto var(--space-8);
+  text-align: left;
+}
+
+.music-preview-label {
+  margin: 0 0 var(--space-3);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+  text-align: center;
+}
+
+.music-preview-tabs {
+  display: flex;
+  gap: var(--space-4);
+  justify-content: center;
+  margin-bottom: var(--space-4);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.music-preview-tabs .is-active {
+  color: var(--text-primary);
+}
+
+.music-preview-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-lg);
+}
+
+.music-preview-list li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'title time'
+    'artist time';
+  gap: 0.15rem var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.music-preview-list li:first-child {
+  border-top: none;
+}
+
+.music-preview-title {
+  grid-area: title;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.music-preview-artist {
+  grid-area: artist;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.music-preview-time {
+  grid-area: time;
+  align-self: center;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.music-preview-note {
+  margin: var(--space-4) 0 0;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  text-align: center;
 }
 
 .auth-tagline {
@@ -119,7 +196,11 @@
 }
 
 .currently-playing {
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0.2));
+  background: linear-gradient(
+    135deg,
+    rgba(16, 185, 129, 0.2),
+    rgba(16, 185, 129, 0.2)
+  );
   backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.1);
   padding: var(--space-6);
@@ -321,7 +402,7 @@
 
 /* Spotify Link Icon */
 .spotify-link {
-  color: #1DB954;
+  color: #1db954;
   /* Spotify Green */
   font-size: 0;
   /* Hide text, show icon */
@@ -366,7 +447,6 @@
 }
 
 @media (max-width: 480px) {
-
   .tracks-grid,
   .artists-grid,
   .playlists-grid {

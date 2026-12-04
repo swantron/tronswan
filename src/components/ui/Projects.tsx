@@ -13,6 +13,8 @@ interface Project {
   title: string;
   tagline: string;
   internalPath?: string;
+  /** Label for the in-site link. Defaults to "explore →". */
+  internalLabel?: string;
   externalUrl?: string;
   blogUrl?: string;
   liveUrl?: string;
@@ -86,12 +88,11 @@ const BLOGGING: BloggingItem[] = [
   },
 ];
 
-const PROJECTS: Project[] = [
+const PRODUCTS: Project[] = [
   {
     slug: 'wrenchtron',
     title: 'wrenchtron',
-    tagline:
-      'vehicle maintenance tracker for mixed fleets. nhtsa recall lookup, mileage and time-based service intervals, offline-capable pwa.',
+    tagline: 'service intervals and recall lookup for a mixed fleet.',
     internalPath: '/wrenchtron',
     externalUrl: 'https://wrenchtron.com',
     tags: ['Next.js', 'Firebase', 'PWA', 'TypeScript'],
@@ -100,7 +101,7 @@ const PROJECTS: Project[] = [
     slug: 'drivetron',
     title: 'drivetron',
     tagline:
-      'supervised driving log for teens and the parents signing off on them. one log on every phone in the family, night minutes split from sunset and sunrise where you drove, and a printout ready for the parent to sign. rules for all 50 states and d.c., each checked against official sources. free to start, $9.99 once per teen.',
+      'a shared driving log for a teen and the parent who signs the hours.',
     externalUrl: 'https://drivetron.app',
     blogUrl: 'https://swantron.com/2026/11/19/drivetron/',
     tags: ['Next.js', 'Firebase', 'PWA', 'Stripe', 'TypeScript'],
@@ -109,55 +110,50 @@ const PROJECTS: Project[] = [
     slug: 'curbspec',
     title: 'curbspec',
     tagline:
-      'paste a vin, a listing, or what you know — get one compiled sheet on a used vehicle: due spend, known issues, and campaigns. reviewed calendars for a growing list of families, live ai research for everything else. ads-free, $12.99, no account.',
+      'one sheet on a used vehicle: due spend, known issues, and campaigns.',
     externalUrl: 'https://curbspec.com',
     tags: ['Next.js', 'Gemini API', 'Postgres', 'Stripe', 'TypeScript'],
   },
   {
     slug: 'chomptron',
     title: 'chomptron',
-    tagline:
-      'ai recipe generator powered by google gemini. type ingredients, get a recipe.',
+    tagline: 'type the ingredients you have, get a recipe.',
     internalPath: '/chomptron',
+    internalLabel: 'try it →',
     externalUrl: 'https://chomptron.com',
     tags: ['React', 'Gemini API', 'GCP'],
   },
-  {
-    slug: 'swantron',
-    title: 'blog',
-    tagline: 'posts from swantron.com — tech, projects, and life.',
-    internalPath: '/swantron',
-    externalUrl: 'https://swantron.com',
-    tags: ['React', 'Hugo'],
-  },
+];
+
+const EXPERIMENTS: Project[] = [
   {
     slug: 'weathertron',
     title: 'weathertron',
-    tagline:
-      'forecast and current conditions dashboard built on the openweather api.',
+    tagline: 'current conditions and a five-day forecast.',
     internalPath: '/weathertron',
     tags: ['React', 'OpenWeather API'],
   },
   {
     slug: 'music',
     title: 'music',
-    tagline:
-      'spotify listening stats — top tracks, top artists, recently played, playlists.',
+    tagline: 'top tracks, artists, and playlists from a spotify account.',
     internalPath: '/music',
     tags: ['React', 'Spotify API', 'OAuth'],
   },
   {
     slug: 'mlb',
     title: 'mlb stats hub',
-    tagline: 'live standings and team records pulled from the mlb stats api.',
+    tagline: 'live standings and team records.',
     internalPath: '/mlb',
     tags: ['React', 'MLB Stats API'],
   },
+];
+
+const TOOLS: Project[] = [
   {
     slug: 'minifier-cli',
     title: 'minifier-cli',
-    tagline:
-      'strips third-party docker images down to only the files they actually use at runtime. 80-90% size reduction, no dockerfile changes required.',
+    tagline: 'shrink a third-party docker image to the files it actually runs.',
     externalUrl: 'https://github.com/swantron/minifier-cli',
     blogUrl: 'https://swantron.com/2026/06/01/minifier-cli/',
     tags: ['Go', 'Docker', 'DevX', 'Security'],
@@ -166,7 +162,7 @@ const PROJECTS: Project[] = [
     slug: 'watchtron',
     title: 'watchtron',
     tagline:
-      'fleet observability paved road. every deploy drives synthetic opentelemetry traffic at the live service and fails unless the new build proves it is serving real requests end-to-end — trace correlation, version assertion, latency regression detection. pairs with uptime-monitor to power the /status page.',
+      'a deploy fails unless the new build proves it is serving traffic.',
     externalUrl: 'https://github.com/swantron/watchtron',
     liveUrl: 'https://watch.swantron.com',
     tags: ['OpenTelemetry', 'Node', 'Terraform', 'GCP', 'CI/CD'],
@@ -174,12 +170,86 @@ const PROJECTS: Project[] = [
   {
     slug: 'uptime-monitor',
     title: 'uptime-monitor',
-    tagline:
-      'continuous heartbeat for the fleet. a 5-minute github actions cron pings every service and tracks uptime % and incidents over time in a public gist — deliberately tiny, one file, zero infrastructure.',
+    tagline: 'a five-minute heartbeat for the fleet, stored in a public gist.',
     externalUrl: 'https://github.com/swantron/uptime-monitor',
     tags: ['Node', 'GitHub Actions', 'Monitoring'],
   },
 ];
+
+function ProjectCards({ projects }: { projects: Project[] }) {
+  return (
+    <div className='projects-grid'>
+      {projects.map(p => (
+        <Card key={p.slug} className='projects-card' hoverable>
+          <div className='projects-card-inner'>
+            <h2 className='projects-card-title'>{p.title}</h2>
+            <p className='projects-card-tagline'>{p.tagline}</p>
+            <div className='projects-card-tags'>
+              {p.tags.map(t => (
+                <span key={t} className='projects-card-tag'>
+                  {t}
+                </span>
+              ))}
+            </div>
+            <div className='projects-card-links'>
+              {p.internalPath ? (
+                <Link
+                  to={p.internalPath}
+                  className='projects-card-link primary'
+                  data-testid={`projects-card-link-${p.slug}`}
+                >
+                  {p.internalLabel ?? 'explore →'}
+                </Link>
+              ) : (
+                <a
+                  href={p.externalUrl}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  className='projects-card-link primary'
+                  data-testid={`projects-card-link-${p.slug}`}
+                >
+                  {p.externalUrl?.includes('github.com')
+                    ? 'source ↗'
+                    : 'live site ↗'}
+                </a>
+              )}
+              {p.internalPath && p.externalUrl && (
+                <a
+                  href={p.externalUrl}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  className='projects-card-link secondary'
+                >
+                  live site ↗
+                </a>
+              )}
+              {p.blogUrl && (
+                <a
+                  href={p.blogUrl}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  className='projects-card-link secondary'
+                >
+                  blog post ↗
+                </a>
+              )}
+              {p.liveUrl && (
+                <a
+                  href={p.liveUrl}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  className='projects-card-link secondary'
+                >
+                  live dashboard ↗
+                </a>
+              )}
+            </div>
+          </div>
+        </Card>
+      ))}
+    </div>
+  );
+}
 
 function Projects() {
   React.useEffect(() => {
@@ -203,76 +273,23 @@ function Projects() {
         </h1>
         <p className='projects-subtitle'>some things i&apos;ve built</p>
 
-        <div className='projects-grid' data-testid='projects-grid'>
-          {PROJECTS.map(p => (
-            <Card key={p.slug} className='projects-card' hoverable>
-              <div className='projects-card-inner'>
-                <h2 className='projects-card-title'>{p.title}</h2>
-                <p className='projects-card-tagline'>{p.tagline}</p>
-                <div className='projects-card-tags'>
-                  {p.tags.map(t => (
-                    <span key={t} className='projects-card-tag'>
-                      {t}
-                    </span>
-                  ))}
-                </div>
-                <div className='projects-card-links'>
-                  {p.internalPath ? (
-                    <Link
-                      to={p.internalPath}
-                      className='projects-card-link primary'
-                      data-testid={`projects-card-link-${p.slug}`}
-                    >
-                      explore →
-                    </Link>
-                  ) : (
-                    <a
-                      href={p.externalUrl}
-                      target='_blank'
-                      rel='noopener noreferrer'
-                      className='projects-card-link primary'
-                      data-testid={`projects-card-link-${p.slug}`}
-                    >
-                      {p.externalUrl?.includes('github.com')
-                        ? 'source ↗'
-                        : 'live site ↗'}
-                    </a>
-                  )}
-                  {p.internalPath && p.externalUrl && (
-                    <a
-                      href={p.externalUrl}
-                      target='_blank'
-                      rel='noopener noreferrer'
-                      className='projects-card-link secondary'
-                    >
-                      live site ↗
-                    </a>
-                  )}
-                  {p.blogUrl && (
-                    <a
-                      href={p.blogUrl}
-                      target='_blank'
-                      rel='noopener noreferrer'
-                      className='projects-card-link secondary'
-                    >
-                      blog post ↗
-                    </a>
-                  )}
-                  {p.liveUrl && (
-                    <a
-                      href={p.liveUrl}
-                      target='_blank'
-                      rel='noopener noreferrer'
-                      className='projects-card-link secondary'
-                    >
-                      live dashboard ↗
-                    </a>
-                  )}
-                </div>
-              </div>
-            </Card>
-          ))}
-        </div>
+        <section className='projects-group' data-testid='projects-grid'>
+          <h2 className='projects-section-title'>products</h2>
+          <p className='projects-group-intro'>things people can use</p>
+          <ProjectCards projects={PRODUCTS} />
+        </section>
+
+        <section className='projects-group'>
+          <h2 className='projects-section-title'>experiments</h2>
+          <p className='projects-group-intro'>small apps on this site</p>
+          <ProjectCards projects={EXPERIMENTS} />
+        </section>
+
+        <section className='projects-group'>
+          <h2 className='projects-section-title'>tools</h2>
+          <p className='projects-group-intro'>the paved road under the fleet</p>
+          <ProjectCards projects={TOOLS} />
+        </section>
 
         <div className='projects-writing' data-testid='projects-writing'>
           <h2 className='projects-section-title'>blogging</h2>
@@ -317,8 +334,8 @@ function Projects() {
         <div className='projects-professional'>
           <h2 className='projects-section-title'>professional</h2>
           <p className='projects-professional-text'>
-            staff software engineer @ demandbase — devx, ci/cd, iac, ai tooling,
-            react. for the full story:{' '}
+            staff devops engineer @ demandbase — developer experience,
+            platforms, and the path from code to production. for the full story:{' '}
             <a
               href='https://www.linkedin.com/in/joseph-swanson-11092758/'
               target='_blank'

@@ -610,13 +610,31 @@ const Music: React.FC = () => {
           <h1 className='page-title'>music</h1>
           <p className='auth-tagline'>it&apos;s spotify, but less janky</p>
 
-          <p>
-            Connect your Spotify account to access your top tracks, playlists,
-            and listening history with better controls and a cleaner interface.
-          </p>
-          <p>
-            <strong>Requires Spotify Premium.</strong>
-          </p>
+          <div className='music-preview'>
+            <p className='music-preview-label'>sample of the player</p>
+            <div className='music-preview-tabs' aria-hidden='true'>
+              <span className='is-active'>top tracks</span>
+              <span>artists</span>
+              <span>recent</span>
+            </div>
+            <ol className='music-preview-list'>
+              {[
+                ['sample track', 'sample artist', '3:12'],
+                ['another track', 'sample artist', '2:48'],
+                ['a third track', 'sample artist', '4:01'],
+              ].map(([title, artist, time]) => (
+                <li key={title}>
+                  <span className='music-preview-title'>{title}</span>
+                  <span className='music-preview-artist'>{artist}</span>
+                  <span className='music-preview-time'>{time}</span>
+                </li>
+              ))}
+            </ol>
+            <p className='music-preview-note'>
+              your tracks, artists, and playlists show up after you connect.
+              playing them here needs spotify premium.
+            </p>
+          </div>
           {authError && (
             <div
               className='auth-error'

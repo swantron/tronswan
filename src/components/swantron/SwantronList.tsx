@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 
 import { swantronService } from '../../services/swantronService';
 import { Post } from '../../types';
@@ -15,7 +15,19 @@ const SwantronList: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [page, setPage] = useState<number>(1);
   const [totalPages, setTotalPages] = useState<number>(1);
+  const [searchInput, setSearchInput] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const searchQueryRef = useRef(searchQuery);
+  searchQueryRef.current = searchQuery;
+
+  useEffect(() => {
+    const handle = window.setTimeout(() => {
+      if (searchQueryRef.current === searchInput) return;
+      setSearchQuery(searchInput);
+      setPage(1);
+    }, 300);
+    return () => window.clearTimeout(handle);
+  }, [searchInput]);
 
   useEffect(() => {
     const fetchPosts = async (): Promise<void> => {
@@ -80,9 +92,13 @@ const SwantronList: React.FC = () => {
               swantron.com ↗
             </a>
           </p>
+          <label className='swantron-search-label' htmlFor='swantron-search'>
+            search posts
+          </label>
           <input
-            type='text'
-            value={searchQuery}
+            id='swantron-search'
+            type='search'
+            value={searchInput}
             onChange={e => {
               const value = e.target.value;
               logger.debug('Swantron search input changed', {
@@ -90,10 +106,9 @@ const SwantronList: React.FC = () => {
                 queryLength: value.length,
                 timestamp: new Date().toISOString(),
               });
-              setSearchQuery(value);
-              setPage(1);
+              setSearchInput(value);
             }}
-            placeholder='Search posts...'
+            placeholder='titles, topics, words'
             className='swantron-search-input'
           />
         </div>

@@ -238,6 +238,51 @@ describe('ServiceHealth Component', () => {
     expect(global.fetch).toHaveBeenCalled();
   });
 
+  test('does not count a Spotify auth failure as an outage', async () => {
+    (global.fetch as any).mockImplementation((url: string) => {
+      if (String(url).includes('/api/health/spotify')) {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => ({ status: 'unauthorized' }),
+        });
+      }
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () => ({}),
+      });
+    });
+
+    render(<ServiceHealth services={defaultServices} />);
+
+    expect(await screen.findByText('Not checked')).toBeInTheDocument();
+    expect(screen.queryByText('Service Unavailable')).not.toBeInTheDocument();
+  });
+
+  test('counts a Spotify probe failure as down', async () => {
+    (global.fetch as any).mockImplementation((url: string) => {
+      if (String(url).includes('/api/health/spotify')) {
+        return Promise.resolve({
+          ok: false,
+          status: 502,
+          json: async () => ({ error: 'Spotify request failed' }),
+        });
+      }
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () => ({}),
+      });
+    });
+
+    render(<ServiceHealth services={defaultServices} />);
+
+    expect(await screen.findByText(/Service Unavailable/)).toBeInTheDocument();
+    const spotify = screen.getByText('Spotify API').closest('.service-item');
+    expect(spotify).toHaveClass('status-down');
+  });
+
   test('handles Spotify API token failure', async () => {
     const ref = React.createRef<any>();
 

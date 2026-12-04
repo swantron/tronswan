@@ -129,7 +129,7 @@ const SwantronDetail: React.FC = () => {
               className='swantron-external-button'
               aria-label={`Read ${post.title} on swantron.com`}
             >
-              goto swantron.com ↗
+              on swantron.com ↗
             </a>
           </div>
 

@@ -6,7 +6,10 @@ import SEO from '../ui/SEO';
 
 import GitHubStatus, { type GitHubData } from './GitHubStatus';
 import IncidentHistory from './IncidentHistory';
-import ServiceHealth, { ServiceHealthRef } from './ServiceHealth';
+import ServiceHealth, {
+  ServiceHealthRef,
+  type ServiceSummary,
+} from './ServiceHealth';
 
 import '../../styles/HealthPage.css';
 
@@ -52,6 +55,7 @@ function HealthPage() {
     'services'
   );
   const [countdown, setCountdown] = useState(30);
+  const [liveSummary, setLiveSummary] = useState<ServiceSummary | null>(null);
   const serviceHealthRef = useRef<ServiceHealthRef>(null);
 
   const refreshData = async () => {
@@ -64,22 +68,40 @@ function HealthPage() {
     }
   };
 
-  // Calculate overall status
+  // Banner follows the live checks. Seed state is all-healthy and must not
+  // be shown as a result. Skipped probes (auth, missing credential) are left
+  // out of the ratio so they cannot contradict "all systems operational".
   const getOverallStatus = () => {
-    const services = Object.values(healthData.services);
-    const healthyCount = services.filter(s => s === 'healthy').length;
-    const totalCount = services.length;
-    const downCount = services.filter(s => s === 'down').length;
-    const degradedCount = services.filter(s => s === 'degraded').length;
+    if (!liveSummary) {
+      return {
+        pending: true,
+        allHealthy: false,
+        healthyCount: 0,
+        totalCount: 0,
+        downCount: 0,
+        degradedCount: 0,
+        skippedCount: 0,
+        status: 'pending' as const,
+      };
+    }
+
+    const downCount = liveSummary.down;
+    const degradedCount = liveSummary.degraded;
+    const totalCount = liveSummary.healthy + degradedCount + downCount;
 
     return {
-      allHealthy: healthyCount === totalCount,
-      healthyCount,
+      pending: false,
+      allHealthy: totalCount > 0 && downCount === 0 && degradedCount === 0,
+      healthyCount: liveSummary.healthy,
       totalCount,
       downCount,
       degradedCount,
-      status:
-        downCount > 0 ? 'down' : degradedCount > 0 ? 'degraded' : 'healthy',
+      skippedCount: liveSummary.skipped,
+      status: (downCount > 0
+        ? 'down'
+        : degradedCount > 0
+          ? 'degraded'
+          : 'healthy') as 'down' | 'degraded' | 'healthy',
     };
   };
 
@@ -148,7 +170,9 @@ function HealthPage() {
               className={`overall-status-card status-${overallStatus.status}`}
             >
               <div className='status-indicator'>
-                {overallStatus.allHealthy ? (
+                {overallStatus.pending ? (
+                  <span className='status-text'>Checking services</span>
+                ) : overallStatus.allHealthy ? (
                   <>
                     <span className='status-icon' />
                     <span className='status-text'>All Systems Operational</span>
@@ -168,10 +192,20 @@ function HealthPage() {
               <div className='status-metrics'>
                 <div className='metric'>
                   <span className='metric-value'>
-                    {overallStatus.healthyCount}/{overallStatus.totalCount}
+                    {overallStatus.pending
+                      ? '–'
+                      : `${overallStatus.healthyCount}/${overallStatus.totalCount}`}
                   </span>
                   <span className='metric-label'>services healthy</span>
                 </div>
+                {overallStatus.skippedCount > 0 && (
+                  <div className='metric'>
+                    <span className='metric-value'>
+                      {overallStatus.skippedCount}
+                    </span>
+                    <span className='metric-label'>not checked</span>
+                  </div>
+                )}
                 {overallStatus.downCount > 0 && (
                   <div className='metric metric-error'>
                     <span className='metric-value'>
@@ -242,16 +276,18 @@ function HealthPage() {
                   }}
                 >
                   Services & APIs
-                  {overallStatus.downCount > 0 && (
+                  {!overallStatus.pending && overallStatus.downCount > 0 && (
                     <span className='tab-badge badge-error'>
                       {overallStatus.downCount}
                     </span>
                   )}
-                  {overallStatus.downCount === 0 &&
+                  {!overallStatus.pending &&
+                    overallStatus.downCount === 0 &&
                     overallStatus.degradedCount === 0 && (
                       <span className='tab-badge badge-success' />
                     )}
-                  {overallStatus.degradedCount > 0 &&
+                  {!overallStatus.pending &&
+                    overallStatus.degradedCount > 0 &&
                     overallStatus.downCount === 0 && (
                       <span className='tab-badge badge-warning'>
                         {overallStatus.degradedCount}
@@ -298,6 +334,7 @@ function HealthPage() {
               <ServiceHealth
                 ref={serviceHealthRef}
                 services={healthData.services}
+                onSummary={setLiveSummary}
               />
             </div>
           )}
