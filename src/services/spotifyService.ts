@@ -49,7 +49,7 @@ export interface SpotifyUser {
     height: number;
     width: number;
   }>;
-  followers: {
+  followers?: {
     total: number;
   };
   external_urls: {
@@ -70,7 +70,11 @@ export interface SpotifyPlaylist {
     display_name: string;
     id: string;
   };
-  tracks: {
+  // Spotify renamed this summary from `tracks` to `items` on development-mode apps.
+  tracks?: {
+    total: number;
+  };
+  items?: {
     total: number;
   };
   public: boolean;
@@ -582,7 +586,7 @@ class SpotifyService {
     logger.info('Spotify user profile fetched successfully', {
       userId: user.id,
       displayName: user.display_name,
-      followers: user.followers.total,
+      followers: user.followers?.total,
       timestamp: new Date().toISOString(),
     });
 
@@ -781,17 +785,38 @@ class SpotifyService {
       timestamp: new Date().toISOString(),
     });
 
-    const data = await this.makeRequest<{
-      items: Array<{ track: SpotifyTrack | null; added_at: string }>;
+    // Development-mode apps serve playlist contents at /items, with each
+    // entry's track under `item`. Older apps still use /tracks and `track`.
+    type PlaylistPage = {
+      items: Array<{
+        track?: SpotifyTrack | null;
+        item?: SpotifyTrack | null;
+        added_at: string;
+      }>;
       total: number;
       limit: number;
       offset: number;
       next: string | null;
-    }>(`/playlists/${playlistId}/tracks?limit=${limit}&offset=${offset}`);
+    };
+    const query = `limit=${limit}&offset=${offset}`;
+    let data: PlaylistPage;
+    try {
+      data = await this.makeRequest<PlaylistPage>(
+        `/playlists/${playlistId}/items?${query}`
+      );
+    } catch (error) {
+      const status = (error as { status?: number }).status;
+      if (status !== 404) {
+        throw error;
+      }
+      data = await this.makeRequest<PlaylistPage>(
+        `/playlists/${playlistId}/tracks?${query}`
+      );
+    }
 
     // Filter out null tracks (can happen with local files or unavailable tracks)
     const tracks = data.items
-      .map(item => item.track)
+      .map(entry => entry.item ?? entry.track ?? null)
       .filter((track): track is SpotifyTrack => track !== null);
 
     const hasMore = !!data.next;

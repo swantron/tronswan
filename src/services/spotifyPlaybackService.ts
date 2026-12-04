@@ -771,7 +771,10 @@ export class SpotifyPlaybackService {
 
       const user = await response.json();
 
-      const hasPremium = user.product === 'premium';
+      // Spotify dropped `product` from GET /me for development-mode apps.
+      // A missing field is not a free account; the player reports that itself.
+      const hasPremium =
+        typeof user.product === 'string' ? user.product === 'premium' : true;
 
       logger.info('Spotify account status checked', {
         product: user.product,

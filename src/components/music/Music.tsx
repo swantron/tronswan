@@ -58,15 +58,16 @@ const Music: React.FC = () => {
       setLoading(true);
 
       logger.info('Starting parallel API calls for user data');
+      // One removed field or endpoint must not throw the profile away with the rest.
       const [
-        userData,
-        tracks,
-        artists,
-        recent,
-        current,
-        likedData,
-        playlistsData,
-      ] = await Promise.all([
+        userResult,
+        tracksResult,
+        artistsResult,
+        recentResult,
+        currentResult,
+        likedResult,
+        playlistsResult,
+      ] = await Promise.allSettled([
         spotifyService.getUserProfile(),
         spotifyService.getTopTracks(timeRange),
         spotifyService.getTopArtists(timeRange),
@@ -75,6 +76,29 @@ const Music: React.FC = () => {
         spotifyService.getLikedSongs(20, 0),
         spotifyService.getPlaylists(20, 0),
       ]);
+
+      const fulfilled = <T,>(
+        result: PromiseSettledResult<T>,
+        label: string
+      ): T | null => {
+        if (result.status === 'fulfilled') return result.value;
+        logger.error('Spotify request failed', {
+          label,
+          error:
+            result.reason instanceof Error
+              ? result.reason.message
+              : result.reason,
+        });
+        return null;
+      };
+
+      const userData = fulfilled(userResult, 'profile');
+      const tracks = fulfilled(tracksResult, 'top tracks');
+      const artists = fulfilled(artistsResult, 'top artists');
+      const recent = fulfilled(recentResult, 'recently played');
+      const current = fulfilled(currentResult, 'currently playing');
+      const likedData = fulfilled(likedResult, 'liked songs');
+      const playlistsData = fulfilled(playlistsResult, 'playlists');
 
       logger.info('All API calls completed successfully', {
         hasUserData: !!userData,
@@ -85,6 +109,11 @@ const Music: React.FC = () => {
       });
 
       setUser(userData);
+      if (!userData) {
+        setAuthError(
+          'Connected to Spotify, but your profile did not come back. Try connecting again.'
+        );
+      }
       setTopTracks(tracks || []);
       setTopArtists(artists || []);
       setRecentlyPlayed(recent || []);
@@ -676,7 +705,7 @@ const Music: React.FC = () => {
             />
           )}
           <div>
-            <h1 className='page-title'>music</h1>
+            <h1 className='page-title'>{user?.display_name || 'music'}</h1>
             <p className='user-subtitle'>it&apos;s spotify, but less janky</p>
           </div>
         </div>
@@ -813,7 +842,7 @@ const Music: React.FC = () => {
         <div className='currently-playing'>
           <h3>currently playing</h3>
           <div className='current-track'>
-            {currentlyPlaying.album.images[0] && (
+            {currentlyPlaying.album?.images?.[0] && (
               <img
                 src={currentlyPlaying.album.images[0].url}
                 alt={currentlyPlaying.album.name}
@@ -822,8 +851,8 @@ const Music: React.FC = () => {
             )}
             <div className='current-track-info'>
               <h4>{currentlyPlaying.name}</h4>
-              <p>{currentlyPlaying.artists.map(a => a.name).join(', ')}</p>
-              <p className='current-album'>{currentlyPlaying.album.name}</p>
+              <p>{currentlyPlaying.artists?.map(a => a.name).join(', ')}</p>
+              <p className='current-album'>{currentlyPlaying.album?.name}</p>
             </div>
           </div>
         </div>
@@ -941,7 +970,7 @@ const Music: React.FC = () => {
                 <div className='artist-info'>
                   <h4 className='artist-name'>{artist.name}</h4>
                   <p className='artist-genres'>
-                    {artist.genres.slice(0, 3).join(', ')}
+                    {artist.genres?.slice(0, 3).join(', ')}
                   </p>
                   <div className='artist-meta'>
                     <span className='artist-popularity'>
@@ -1083,7 +1112,7 @@ const Music: React.FC = () => {
                   <div className='playlist-image-container'>
                     <img
                       src={
-                        playlist.images[0]?.url || '/placeholder-playlist.png'
+                        playlist.images?.[0]?.url || '/placeholder-playlist.png'
                       }
                       alt={`${playlist.name} cover`}
                       className='playlist-image'
@@ -1103,14 +1132,15 @@ const Music: React.FC = () => {
                   <div className='playlist-info'>
                     <h4 className='playlist-name'>{playlist.name}</h4>
                     <p className='playlist-owner'>
-                      by {playlist.owner.display_name}
+                      by {playlist.owner?.display_name}
                     </p>
                     <p className='playlist-description'>
                       {playlist.description || 'No description'}
                     </p>
                     <div className='playlist-meta'>
                       <span className='playlist-tracks'>
-                        {playlist.tracks.total} tracks
+                        {playlist.tracks?.total ?? playlist.items?.total ?? 0}{' '}
+                        tracks
                       </span>
                       <span className='playlist-visibility'>
                         {playlist.public ? 'Public' : 'Private'}

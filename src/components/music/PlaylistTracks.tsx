@@ -121,7 +121,7 @@ const PlaylistTracks: React.FC<PlaylistTracksProps> = ({
         </button>
         <div className='playlist-header-info'>
           <img
-            src={playlist.images[0]?.url || '/placeholder-playlist.png'}
+            src={playlist.images?.[0]?.url || '/placeholder-playlist.png'}
             alt={`${playlist.name} cover`}
             className='playlist-header-image'
           />
@@ -132,7 +132,7 @@ const PlaylistTracks: React.FC<PlaylistTracksProps> = ({
             </p>
             <div className='playlist-meta'>
               <span>{total} tracks</span>
-              <span>by {playlist.owner.display_name}</span>
+              <span>by {playlist.owner?.display_name}</span>
               <span>{playlist.public ? 'Public' : 'Private'}</span>
             </div>
           </div>
